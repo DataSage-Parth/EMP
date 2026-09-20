@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluate Student | EMP{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye rubric-based evaluation form hai. Har criterion ke liye examiner marks
+    aur remarks enter karta hai. Backend maximum marks validate karta hai aur
+    save hone ke baad booking ke final_marks mein total store karta hai.
+-->
+<div class="container py-4">
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">Evaluate Student</h3>
+        <p class="text-muted mb-0">
+            {{ booking.student.name }} · Roll No. {{ booking.student.student_id }}
+            · {{ booking.slot.examination.name }}
+        </p>
+    </div>
+
+    {% if rubrics %}
+    <form method="POST">
+        {% for rubric in rubrics %}
+        {% set existing = booking.evaluations|selectattr('rubric_id', 'equalto', rubric.id)|first %}
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="fw-semibold mb-1">{{ rubric.criterion_name }}</h5>
+                        <p class="text-muted mb-0">{{ rubric.description or 'No description provided.' }}</p>
+                    </div>
+                    <span class="badge text-bg-light border">Max {{ rubric.maximum_marks }}</span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Marks</label>
+                        <input type="number" step="0.01" min="0" max="{{ rubric.maximum_marks }}"
+                               name="marks_{{ rubric.id }}" class="form-control"
+                               value="{{ existing.marks if existing else '' }}" required>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Remarks</label>
+                        <input name="remarks_{{ rubric.id }}" class="form-control"
+                               value="{{ existing.remarks if existing else '' }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <label class="form-label">Overall Feedback</label>
+                <textarea name="feedback" class="form-control" rows="4">{{ booking.feedback or '' }}</textarea>
+            </div>
+        </div>
+
+        <button class="btn btn-success">Save Evaluation</button>
+        <a href="{{ url_for('examiner.slot_students', slot_id=booking.slot_id) }}" class="btn btn-light">Cancel</a>
+    </form>
+    {% else %}
+    <div class="alert alert-warning">
+        No rubric has been configured for this examination. Ask the Admin to configure the examination rubric first.
+    </div>
+    <a href="{{ url_for('examiner.slot_students', slot_id=booking.slot_id) }}" class="btn btn-light">Back to Students</a>
+    {% endif %}
+</div>
+{% endblock %}
