@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Dashboard | EMP{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye Examiner ka main dashboard hai. Backend sirf current examiner ki
+    assigned examinations aur unke slots bhejta hai. Isliye examiner ko
+    doosre examiner ka data directly nahi milta.
+-->
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Welcome {{ current_user.name }}</h2>
+            <p class="text-muted mb-0">Examiner Dashboard</p>
+        </div>
+        <a href="{{ url_for('examiner.profile') }}" class="btn btn-outline-primary">My Profile</a>
+    </div>
+
+    <!-- Important examiner statistics ko simple Bootstrap cards mein show kiya gaya hai. -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted">Assigned Examinations</div>
+                    <h2 class="fw-bold mb-0">{{ examinations|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted">Booked Students</div>
+                    <h2 class="fw-bold mb-0">{{ booked_students }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted">Pending Evaluations</div>
+                    <h2 class="fw-bold mb-0">{{ pending_evaluations }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned examinations ka quick view. -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">Assigned Examinations</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Examination</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in examinations %}
+                    <tr>
+                        <td>{{ exam.name }}</td>
+                        <td>{{ exam.course.course_name }}</td>
+                        <td><span class="badge text-bg-secondary">{{ exam.status }}</span></td>
+                        <td class="text-end">
+                            <a href="{{ url_for('examiner.examinations') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No examinations assigned yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Examiner ke slots ka quick view. -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">My Examination Slots</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Examination</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Seats</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slot in slots %}
+                    <tr>
+                        <td>{{ slot.examination.name }}</td>
+                        <td>{{ slot.date.strftime('%d %b %Y') }}</td>
+                        <td>{{ slot.start_time.strftime('%I:%M %p') }} - {{ slot.end_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ slot.available_seats }} / {{ slot.maximum_student_capacity }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('examiner.slot_students', slot_id=slot.id) }}" class="btn btn-sm btn-outline-success">Students</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No slots created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
