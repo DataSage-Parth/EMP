@@ -1,28 +1,28 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <!-- Basic HTML setup and responsive viewport for Bootstrap. -->
+    <!-- Basic HTML setup aur responsive viewport yahan define kiya hai. -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- Every child template can change this title using the title block. -->
+    <!-- Child templates apna page title is Jinja block ko override karke set kar sakte hain. -->
     <title>{% block title %}Examination Management Portal{% endblock %}</title>
 
-    <!-- Bootstrap provides the main UI utilities and responsive layout. -->
+    <!-- Bootstrap se responsive layout aur ready-made utility classes milti hain. -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Our project-specific styling is kept in one CSS file. -->
+    <!-- Project ki custom styling ek separate CSS file mein rakhi gayi hai. -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<!-- Common navigation is written once here and reused by all pages. -->
+<!-- Navbar ko base template mein rakha hai taaki har page par same navbar repeat na karna pade. -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark position-absolute w-100 top-0 z-3">
     <div class="container">
         <a class="navbar-brand fw-semibold" href="{{ url_for('home') }}">EMP</a>
 
         <div class="d-flex align-items-center gap-2">
-            <!-- current_user comes from Flask-Login and tells us whether someone is logged in. -->
+            <!-- current_user Flask-Login se aata hai aur batata hai ki user logged in hai ya nahi. -->
             {% if current_user.is_authenticated %}
                 <span class="text-white small">{{ current_user.name }}</span>
                 <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
@@ -33,7 +33,7 @@
     </div>
 </nav>
 
-<!-- Flask flash messages are displayed here after form submissions. -->
+<!-- Flask ke flash messages registration/login ke result ko user ko dikhane ke liye use hote hain. -->
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
         <div class="flash-area container position-relative">
@@ -44,7 +44,7 @@
     {% endif %}
 {% endwith %}
 
-<!-- Child pages place their unique content inside this block. -->
+<!-- Har child template apna main content isi block ke andar provide karega. -->
 {% block content %}{% endblock %}
 
 </body>

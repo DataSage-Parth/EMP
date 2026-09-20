@@ -3,18 +3,18 @@
 {% block title %}Login | EMP{% endblock %}
 
 {% block content %}
-<!-- Authentication pages use the same centered layout from style.css. -->
+<!-- Login page ke liye common authentication layout use kar rahe hain. -->
 <section class="auth-section">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-6 col-lg-5">
 
-                <!-- The card keeps the login form visually separate from the page background. -->
+                <!-- White card form ko page ke background se clearly separate karti hai. -->
                 <div class="auth-card">
                     <h2 class="fw-bold mb-2">Welcome back</h2>
                     <p class="text-muted mb-4">Login to your examination portal account.</p>
 
-                    <!-- POST sends the entered credentials to the login Flask route. -->
+                    <!-- Form POST method se data Flask ke login route ko bhejta hai. -->
                     <form method="POST">
                         <div class="mb-3">
                             <label class="form-label">Email</label>
@@ -29,7 +29,7 @@
                         <button type="submit" class="btn btn-primary w-100">Login</button>
                     </form>
 
-                    <!-- These links take new users to the appropriate registration page. -->
+                    <!-- Neeche ke links new users ko registration pages par le jaate hain. -->
                     <hr class="my-4">
 
                     <p class="text-center mb-2">New student?

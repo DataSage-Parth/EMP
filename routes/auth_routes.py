@@ -4,17 +4,17 @@ from flask_login import current_user, login_required, login_user, logout_user
 from models import ExaminerProfile, User, db
 
 
-# Blueprint keeps all authentication routes together in one file.
+# Authentication ke saare routes ko ek separate Blueprint mein rakha hai.
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
-# Generate the next student ID starting from 1001.
+# Student ID 1001 se start hogi aur har new student ke liye next number milega.
 def next_student_id():
     last_id = db.session.query(db.func.max(User.student_id)).scalar()
     return 1001 if last_id is None or last_id < 1001 else last_id + 1
 
 
-# Generate examiner IDs in the format E001, E002, E003 and so on.
+# Examiner ID E001 format mein generate hogi, phir E002, E003 aur aage.
 def next_examiner_id():
     last_id = db.session.query(db.func.max(
         db.cast(db.func.substr(User.examiner_id, 2), db.Integer)
@@ -23,18 +23,18 @@ def next_examiner_id():
     return f"E{number:03d}"
 
 
-# GET shows the login page and POST processes the submitted login form.
+# GET request mein login page dikhega aur POST request mein form process hoga.
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("home"))
 
     if request.method == "POST":
-        # Read the values entered in the HTML form.
+        # HTML form se email aur password backend mein receive kar rahe hain.
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
-        # Find the account using the email entered by the user.
+        # Email ke basis par database se user find kar rahe hain.
         user = User.query.filter_by(email=email).first()
 
         if not user or not user.check_password(password):
@@ -44,7 +44,7 @@ def login():
         elif user.role == "Examiner" and not user.is_approved:
             flash("Your examiner account is waiting for Admin approval.", "warning")
         else:
-            # Flask-Login creates the user session after successful authentication.
+            # Login successful hone par Flask-Login user ka session create karta hai.
             login_user(user)
 
             if user.role == "Admin":
@@ -56,14 +56,14 @@ def login():
     return render_template("auth/login.html")
 
 
-# Student registration creates a new Student account in the database.
+# Student registration ke through database mein new Student account create hota hai.
 @auth_bp.route("/register/student", methods=["GET", "POST"])
 def register_student():
     if current_user.is_authenticated:
         return redirect(url_for("home"))
 
     if request.method == "POST":
-        # Collect registration data from the HTML form.
+        # Registration form se student ki details read kar rahe hain.
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
         contact = request.form.get("contact", "").strip()
@@ -77,7 +77,7 @@ def register_student():
         elif User.query.filter_by(email=email).first():
             flash("An account with this email already exists.", "danger")
         else:
-            # Create the student and assign the next available student ID.
+            # Backend automatically next Student ID generate karta hai.
             student = User(
                 student_id=next_student_id(),
                 name=name,
@@ -92,7 +92,7 @@ def register_student():
             db.session.add(student)
             db.session.commit()
 
-            # Show the generated ID so the student knows their portal ID.
+            # Registration ke baad generated Student ID user ko show karte hain.
             flash(
                 f"Registration successful. Your Student ID is {student.student_id}.",
                 "success"
@@ -102,14 +102,14 @@ def register_student():
     return render_template("auth/register_student.html")
 
 
-# Examiner registration creates an account that needs Admin approval.
+# Examiner registration mein account create hoga, lekin Admin approval required rahega.
 @auth_bp.route("/register/examiner", methods=["GET", "POST"])
 def register_examiner():
     if current_user.is_authenticated:
         return redirect(url_for("home"))
 
     if request.method == "POST":
-        # Collect examiner details from the registration form.
+        # Examiner form se required details backend mein receive kar rahe hain.
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
         contact = request.form.get("contact", "").strip()
@@ -124,7 +124,7 @@ def register_examiner():
         elif User.query.filter_by(email=email).first():
             flash("An account with this email already exists.", "danger")
         else:
-            # Create the examiner with a readable E001-style ID.
+            # Examiner ke liye E001, E002 jaise readable ID automatically create hoti hai.
             examiner = User(
                 examiner_id=next_examiner_id(),
                 name=name,
@@ -137,7 +137,7 @@ def register_examiner():
             )
             examiner.set_password(password)
 
-            # Keep additional examiner information in a separate profile.
+            # Examiner ki additional details ko profile table mein bhi store kar rahe hain.
             profile = ExaminerProfile(
                 user=examiner,
                 name=name,
@@ -150,7 +150,7 @@ def register_examiner():
             db.session.add(profile)
             db.session.commit()
 
-            # Examiner must wait for Admin approval before logging in.
+            # Examiner ko bataya jaata hai ki Admin approval ke baad login possible hoga.
             flash(
                 f"Registration successful. Your Examiner ID is {examiner.examiner_id}. "
                 "Wait for Admin approval before logging in.",
@@ -161,7 +161,7 @@ def register_examiner():
     return render_template("auth/register_examiner.html")
 
 
-# Logout removes the current user's login session.
+# Logout karne par current user ka Flask-Login session remove ho jaata hai.
 @auth_bp.route("/logout")
 @login_required
 def logout():
