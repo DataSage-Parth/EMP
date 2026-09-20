@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Available Examinations{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Student yahan sirf Open examinations dekh sakta hai. Search form GET request
+    ke through server ko search value bhejta hai, aur Flask database query ko
+    filter karta hai. JavaScript ki zarurat nahi hai.
+-->
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Available Examinations</h1>
+            <p class="text-muted mb-0">Open examinations ke slots choose karein.</p>
+        </div>
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-dark">Dashboard</a>
+    </div>
+
+    <!-- Search backend par hoti hai; browser-side JavaScript search nahi hai. -->
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-md-9">
+            <input type="text" name="search" value="{{ search }}" class="form-control"
+                   placeholder="Search examination name or type">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-primary flex-grow-1" type="submit">Search</button>
+            <a href="{{ url_for('student.examinations') }}" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </form>
+
+    {% if examinations %}
+        <div class="row g-3">
+            {% for exam in examinations %}
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between gap-3">
+                                <div>
+                                    <h2 class="h5 mb-1">{{ exam.name }}</h2>
+                                    <p class="text-muted mb-2">{{ exam.course.course_code }} · {{ exam.course.course_name }}</p>
+                                </div>
+                                <span class="badge text-bg-success align-self-start">{{ exam.status }}</span>
+                            </div>
+
+                            <div class="row small text-muted g-2 mb-3">
+                                <div class="col-6">Type: {{ exam.examination_type }}</div>
+                                <div class="col-6">Duration: {{ exam.duration }} min</div>
+                                <div class="col-6">Maximum Marks: {{ exam.maximum_marks }}</div>
+                                <div class="col-6">Examiner: {{ exam.assigned_examiner.name if exam.assigned_examiner else "Not assigned" }}</div>
+                            </div>
+
+                            <a href="{{ url_for('student.examination_slots', examination_id=exam.id) }}"
+                               class="btn btn-primary">View Slots</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-light border">No open examinations found.</div>
+    {% endif %}
+</div>
+{% endblock %}
