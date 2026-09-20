@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if slot else 'Create' }} Slot | EMP{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye same form slot create aur edit dono ke liye use ho raha hai.
+    Existing slot hone par database ki current values fields mein fill hoti hain.
+    Backend capacity aur time validation karta hai.
+-->
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="fw-bold mb-1">{{ 'Edit' if slot else 'Create' }} Examination Slot</h3>
+                    <p class="text-muted mb-4">{{ examination.name }} · {{ examination.course.course_name }}</p>
+
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" name="date" class="form-control"
+                                   value="{{ slot.date.isoformat() if slot else '' }}" required>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Start Time</label>
+                                <input type="time" name="start_time" class="form-control"
+                                       value="{{ slot.start_time.strftime('%H:%M') if slot else '' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End Time</label>
+                                <input type="time" name="end_time" class="form-control"
+                                       value="{{ slot.end_time.strftime('%H:%M') if slot else '' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Maximum Student Capacity</label>
+                            <input type="number" name="maximum_student_capacity" min="1" class="form-control"
+                                   value="{{ slot.maximum_student_capacity if slot else '' }}" required>
+                        </div>
+
+                        <button class="btn btn-primary">{{ 'Update' if slot else 'Create' }} Slot</button>
+                        <a href="{{ url_for('examiner.examinations') }}" class="btn btn-light">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
