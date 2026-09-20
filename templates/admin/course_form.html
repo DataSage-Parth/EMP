@@ -3,6 +3,13 @@
 {% block title %}{{ 'Edit' if course else 'Add' }} Course | EMP{% endblock %}
 
 {% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye reusable Add/Edit Course form hai. Jinja condition ki wajah se same
+    template new course create karne aur existing course edit karne dono mein
+    use hota hai. Backend course object bhejta hai to existing values form mein
+    automatically fill ho jaati hain.
+-->
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-lg-7">
