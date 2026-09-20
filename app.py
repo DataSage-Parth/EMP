@@ -7,21 +7,26 @@ from models import db, User
 
 
 app = Flask(__name__)
+
+# Basic Flask configuration
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "emp-development-secret")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///emp.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
 
+# Flask-Login handles user sessions
 login_manager = LoginManager()
 login_manager.init_app(app)
 
 
+# Load the logged-in user from the database
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
 
+# Create the required pre-existing Admin
 def create_admin():
     admin = User.query.filter_by(role="Admin").first()
 
@@ -38,6 +43,7 @@ def create_admin():
         db.session.commit()
 
 
+# Create database tables automatically
 with app.app_context():
     db.create_all()
     create_admin()
