@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Profile | EMP{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Examiner profile mein main User record ki editable details update hoti hain.
+    Examiner ID aur email ko intentionally read-only rakha gaya hai, kyunki ye
+    account identity fields hain aur Admin workflow se connected hain.
+-->
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="fw-bold mb-1">My Profile</h3>
+                    <p class="text-muted mb-4">Update your examiner information.</p>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Examiner ID</label>
+                            <input class="form-control" value="{{ current_user.examiner_id }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" value="{{ current_user.email }}" readonly>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input name="name" class="form-control" value="{{ current_user.name }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Contact Details</label>
+                            <input name="contact" class="form-control" value="{{ current_user.contact_details or '' }}">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Department</label>
+                            <input name="department" class="form-control" value="{{ current_user.department or '' }}" required>
+                        </div>
+
+                        <button class="btn btn-primary">Save Profile</button>
+                        <a href="{{ url_for('examiner.dashboard') }}" class="btn btn-light">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
