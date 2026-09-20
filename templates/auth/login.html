@@ -3,6 +3,12 @@
 {% block title %}Login | EMP{% endblock %}
 
 {% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye login form email aur password ko POST request ke through Flask backend
+    ko bhejta hai. Backend credentials check karta hai aur role ke according
+    redirect karta hai. "required" browser-level basic validation deta hai.
+-->
 <!-- Login page ke liye common authentication layout use kar rahe hain. -->
 <section class="auth-section">
     <div class="container">
