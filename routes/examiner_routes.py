@@ -383,6 +383,27 @@ def update_status(examination_id):
 
     if status not in {"Open", "Closed", "Completed"}:
         flash("Invalid examination status.", "danger")
+    elif status == "Completed":
+        # Completed karne se pehle current examiner ke booked students ki
+        # rubric-wise evaluation complete honi chahiye.
+        pending = 0
+        for slot in examination.slots:
+            if slot.examiner_id != current_user.id:
+                continue
+
+            for booking in slot.bookings:
+                if booking.status == "Booked" and len(booking.evaluations) < len(examination.rubrics):
+                    pending += 1
+
+        if pending:
+            flash(
+                f"{pending} booked student evaluation(s) are still pending.",
+                "warning"
+            )
+        else:
+            examination.status = status
+            db.session.commit()
+            flash("Examination marked as Completed.", "success")
     else:
         examination.status = status
         db.session.commit()
