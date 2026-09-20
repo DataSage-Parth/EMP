@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Booked Students | EMP{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Examiner ko sirf apne slot ke bookings yahan milte hain. Evaluation link
+    booking ID ke through backend ko call karta hai. Backend dobara ownership
+    check karta hai, isliye URL manually change karke doosre examiner ke
+    students access nahi kiye ja sakte.
+-->
+<div class="container py-4">
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">Booked Students</h3>
+        <p class="text-muted mb-0">
+            {{ slot.examination.name }} · {{ slot.date.strftime('%d %b %Y') }}
+            · {{ slot.start_time.strftime('%I:%M %p') }}
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Roll No.</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Marks</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in slot.bookings %}
+                    <tr>
+                        <td>{{ booking.student.student_id }}</td>
+                        <td>{{ booking.student.name }}</td>
+                        <td>{{ booking.student.email }}</td>
+                        <td><span class="badge text-bg-light border">{{ booking.status }}</span></td>
+                        <td>{{ booking.final_marks if booking.final_marks is not none else '-' }}</td>
+                        <td class="text-end">
+                            {% if booking.status == 'Booked' %}
+                            <a href="{{ url_for('examiner.evaluate_booking', booking_id=booking.id) }}" class="btn btn-sm btn-outline-primary">Evaluate</a>
+                            {% else %}
+                            <span class="text-muted">Not available</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No students booked in this slot.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="{{ url_for('examiner.slots') }}" class="btn btn-light mt-3">Back to Slots</a>
+</div>
+{% endblock %}
