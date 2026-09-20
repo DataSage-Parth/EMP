@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}My Results{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Result page sirf completed examinations ke bookings show karta hai.
+    Final marks aur examiner feedback Booking/Evaluation records se aate hain.
+-->
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">My Results</h1>
+            <p class="text-muted mb-0">Results for completed examinations.</p>
+        </div>
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-dark">Dashboard</a>
+    </div>
+
+    {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Examination</th>
+                        <th>Course</th>
+                        <th>Exam Date</th>
+                        <th>Marks</th>
+                        <th>Feedback</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.slot.examination.name }}</td>
+                            <td>{{ booking.slot.examination.course.course_code }}</td>
+                            <td>{{ booking.slot.date.strftime("%d %b %Y") }}</td>
+                            <td>{{ booking.final_marks if booking.final_marks is not none else "Not available" }}</td>
+                            <td>{{ booking.feedback or "No feedback provided." }}</td>
+                            <td>
+                                <a href="{{ url_for('student.result_detail', booking_id=booking.id) }}"
+                                   class="btn btn-sm btn-outline-success">Details</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-light border">No completed examination result is available yet.</div>
+    {% endif %}
+</div>
+{% endblock %}
