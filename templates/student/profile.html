@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Student profile mein ID aur email readonly rakhe gaye hain kyunki ye
+    registration ke time identity fields hain. Student sirf apna name aur
+    contact details update kar sakta hai.
+-->
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <strong>Student Profile</strong>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <!-- Readonly fields sirf information display karte hain. -->
+                        <div class="mb-3">
+                            <label class="form-label">Student ID</label>
+                            <input type="text" class="form-control" value="{{ current_user.student_id }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="{{ current_user.email }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Contact Details</label>
+                            <input type="text" name="contact" class="form-control"
+                                   value="{{ current_user.contact_details or '' }}">
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
