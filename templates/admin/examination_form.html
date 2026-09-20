@@ -3,6 +3,12 @@
 {% block title %}{{ 'Edit' if examination else 'Add' }} Examination | EMP{% endblock %}
 
 {% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye Add/Edit Examination form hai. Course aur examiner dropdown database
+    objects se Jinja loop ke through fill hote hain. Timeline fields Admin ko
+    slot creation aur student booking ke start/end time configure karne dete hain.
+-->
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-lg-9">
