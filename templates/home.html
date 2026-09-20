@@ -3,24 +3,37 @@
 {% block title %}Examination Management Portal{% endblock %}
 
 {% block content %}
+<!-- Main landing section uses the examination-themed background image. -->
 <section class="hero-section">
+
+    <!-- This overlay makes the white text readable over the background image. -->
     <div class="hero-overlay"></div>
+
     <div class="container hero-content">
         <div class="row min-vh-100 align-items-center">
             <div class="col-lg-7">
+
+                <!-- Short label that identifies the application. -->
                 <span class="badge text-bg-primary mb-3">Examination Management Portal</span>
+
+                <!-- Main heading shown to visitors. -->
                 <h1 class="display-3 fw-bold text-white mb-3">
                     Manage examinations with clarity and control.
                 </h1>
+
+                <!-- Small explanation of what the portal manages. -->
                 <p class="lead text-white-50 mb-4">
                     A centralized portal for administrators, examiners and students
                     to manage examinations, slots, bookings and evaluation.
                 </p>
+
+                <!-- These links are normal HTML links; no JavaScript is required. -->
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4">Login</a>
                     <a href="{{ url_for('auth.register_student') }}" class="btn btn-light btn-lg px-4">Student Registration</a>
                     <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-outline-light btn-lg px-4">Examiner Registration</a>
                 </div>
+
             </div>
         </div>
     </div>

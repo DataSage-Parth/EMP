@@ -1,17 +1,28 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <!-- Basic HTML setup and responsive viewport for Bootstrap. -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Every child template can change this title using the title block. -->
     <title>{% block title %}Examination Management Portal{% endblock %}</title>
+
+    <!-- Bootstrap provides the main UI utilities and responsive layout. -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Our project-specific styling is kept in one CSS file. -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+
+<!-- Common navigation is written once here and reused by all pages. -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark position-absolute w-100 top-0 z-3">
     <div class="container">
         <a class="navbar-brand fw-semibold" href="{{ url_for('home') }}">EMP</a>
+
         <div class="d-flex align-items-center gap-2">
+            <!-- current_user comes from Flask-Login and tells us whether someone is logged in. -->
             {% if current_user.is_authenticated %}
                 <span class="text-white small">{{ current_user.name }}</span>
                 <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
@@ -22,6 +33,7 @@
     </div>
 </nav>
 
+<!-- Flask flash messages are displayed here after form submissions. -->
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
         <div class="flash-area container position-relative">
@@ -32,6 +44,8 @@
     {% endif %}
 {% endwith %}
 
+<!-- Child pages place their unique content inside this block. -->
 {% block content %}{% endblock %}
+
 </body>
 </html>

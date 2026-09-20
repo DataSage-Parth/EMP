@@ -1,12 +1,17 @@
+/* Keep the page height available for full-screen sections. */
 html,
 body {
     min-height: 100%;
 }
 
+
+/* Default background used on pages that do not have their own background. */
 body {
     background: #f5f7fa;
 }
 
+
+/* The landing page uses the provided examination-themed image as its background. */
 .hero-section {
     min-height: 100vh;
     position: relative;
@@ -15,18 +20,24 @@ body {
     background-position: center;
 }
 
+
+/* Dark transparent layer placed over the image so the white text remains readable. */
 .hero-overlay {
     position: absolute;
     inset: 0;
     background: linear-gradient(90deg, rgba(4, 24, 42, 0.86), rgba(4, 24, 42, 0.32));
 }
 
+
+/* Keeps the landing-page text above the overlay. */
 .hero-content {
     position: relative;
     z-index: 1;
     padding-top: 72px;
 }
 
+
+/* Authentication pages use a full-height light background and center the form card. */
 .auth-section {
     min-height: 100vh;
     display: flex;
@@ -35,6 +46,8 @@ body {
     background: #eef3f8;
 }
 
+
+/* Common white card used by login and registration forms. */
 .auth-card {
     background: #fff;
     border-radius: 16px;
@@ -42,11 +55,15 @@ body {
     box-shadow: 0 12px 40px rgba(15, 23, 42, 0.1);
 }
 
+
+/* Adds space below the fixed/absolute navbar when flash messages are displayed. */
 .flash-area {
     padding-top: 90px;
     z-index: 5;
 }
 
+
+/* Simple responsive changes for smaller screens. */
 @media (max-width: 767px) {
     .hero-content {
         padding-top: 90px;

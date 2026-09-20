@@ -4,42 +4,64 @@ from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
+
+# SQLAlchemy object is shared by all database models.
 db = SQLAlchemy()
 
 
-# Common login model for Admin, Examiner and Student
+# One common user table is used for Admin, Examiner and Student accounts.
 class User(UserMixin, db.Model):
     __tablename__ = "users"
 
+    # id is the internal primary key used by the database.
     id = db.Column(db.Integer, primary_key=True)
+
+    # Students get a separate readable ID such as 1001, 1002, 1003.
     student_id = db.Column(db.Integer, unique=True, index=True)
+
+    # Examiners get a readable ID such as E001, E002, E003.
     examiner_id = db.Column(db.String(10), unique=True, index=True)
+
     name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
+
+    # We store a hashed password instead of storing the real password.
     password_hash = db.Column(db.String(255), nullable=False)
+
+    # This tells us whether the user is Admin, Examiner or Student.
     role = db.Column(db.String(20), nullable=False)
+
     contact_details = db.Column(db.String(255))
     department = db.Column(db.String(120))
     is_active = db.Column(db.Boolean, default=True, nullable=False)
+
+    # Examiner accounts can remain pending until Admin approves them.
     is_approved = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
+    # One examiner can have one examiner profile.
     examiner_profile = db.relationship(
         "ExaminerProfile",
         back_populates="user",
         uselist=False,
         cascade="all, delete-orphan"
     )
+
+    # One examiner can be assigned to many examinations.
     examinations = db.relationship(
         "Examination",
         back_populates="assigned_examiner",
         foreign_keys="Examination.examiner_id"
     )
+
+    # One examiner can create many examination slots.
     slots = db.relationship(
         "ExaminationSlot",
         back_populates="examiner",
         cascade="all, delete-orphan"
     )
+
+    # One student can make many bookings.
     bookings = db.relationship(
         "Booking",
         back_populates="student",
@@ -47,16 +69,16 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan"
     )
 
-    # Store a hashed password instead of plain text
+    # Convert the password into a secure hash before saving it.
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
 
-    # Check the entered password during login
+    # Compare a login password with the stored password hash.
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
 
 
-# Stores courses offered by the institution
+# Stores the courses available in the examination system.
 class Course(db.Model):
     __tablename__ = "courses"
 
@@ -66,6 +88,7 @@ class Course(db.Model):
     description = db.Column(db.Text)
     status = db.Column(db.String(20), default="Active", nullable=False)
 
+    # A course can have multiple examinations.
     examinations = db.relationship(
         "Examination",
         back_populates="course",
@@ -73,7 +96,7 @@ class Course(db.Model):
     )
 
 
-# Stores examinations created for a course
+# Stores the main examination information.
 class Examination(db.Model):
     __tablename__ = "examinations"
 
@@ -84,23 +107,33 @@ class Examination(db.Model):
     examination_type = db.Column(db.String(30), nullable=False)
     duration = db.Column(db.Integer, nullable=False)
     maximum_marks = db.Column(db.Float, nullable=False)
+
+    # These fields control when slots can be created and booked.
     slot_creation_start = db.Column(db.DateTime)
     slot_creation_end = db.Column(db.DateTime)
     slot_booking_start = db.Column(db.DateTime)
     slot_booking_end = db.Column(db.DateTime)
+
     status = db.Column(db.String(20), default="Draft", nullable=False)
 
+    # Link the examination back to its course.
     course = db.relationship("Course", back_populates="examinations")
+
+    # Link the examination to the examiner assigned by Admin.
     assigned_examiner = db.relationship(
         "User",
         back_populates="examinations",
         foreign_keys=[examiner_id]
     )
+
+    # An examination can have multiple rubric criteria.
     rubrics = db.relationship(
         "ExaminationRubric",
         back_populates="examination",
         cascade="all, delete-orphan"
     )
+
+    # An examination can have multiple time slots.
     slots = db.relationship(
         "ExaminationSlot",
         back_populates="examination",
@@ -108,7 +141,7 @@ class Examination(db.Model):
     )
 
 
-# Stores evaluation criteria for an examination
+# Stores the marking criteria used for an examination.
 class ExaminationRubric(db.Model):
     __tablename__ = "examination_rubrics"
 
@@ -119,7 +152,10 @@ class ExaminationRubric(db.Model):
     weightage = db.Column(db.Float)
     description = db.Column(db.Text)
 
+    # Each rubric belongs to one examination.
     examination = db.relationship("Examination", back_populates="rubrics")
+
+    # A rubric can be used while evaluating many bookings.
     evaluations = db.relationship(
         "Evaluation",
         back_populates="rubric",
@@ -127,7 +163,7 @@ class ExaminationRubric(db.Model):
     )
 
 
-# Stores slots created by examiners
+# Stores the date, time and capacity of an examination slot.
 class ExaminationSlot(db.Model):
     __tablename__ = "examination_slots"
 
@@ -141,8 +177,13 @@ class ExaminationSlot(db.Model):
     available_seats = db.Column(db.Integer, nullable=False)
     status = db.Column(db.String(20), default="Available", nullable=False)
 
+    # Each slot belongs to one examination.
     examination = db.relationship("Examination", back_populates="slots")
+
+    # Each slot is handled by one examiner.
     examiner = db.relationship("User", back_populates="slots")
+
+    # One slot can contain multiple student bookings.
     bookings = db.relationship(
         "Booking",
         back_populates="slot",
@@ -150,9 +191,11 @@ class ExaminationSlot(db.Model):
     )
 
 
-# Links a student with an examination slot
+# Connects a student with an examination slot.
 class Booking(db.Model):
     __tablename__ = "bookings"
+
+    # The same student cannot book the exact same slot twice.
     __table_args__ = (
         db.UniqueConstraint("student_id", "slot_id", name="uq_student_slot"),
     )
@@ -165,12 +208,17 @@ class Booking(db.Model):
     final_marks = db.Column(db.Float)
     feedback = db.Column(db.Text)
 
+    # Connect the booking back to the student.
     student = db.relationship(
         "User",
         back_populates="bookings",
         foreign_keys=[student_id]
     )
+
+    # Connect the booking back to its selected slot.
     slot = db.relationship("ExaminationSlot", back_populates="bookings")
+
+    # A booking can contain multiple rubric-wise evaluations.
     evaluations = db.relationship(
         "Evaluation",
         back_populates="booking",
@@ -178,9 +226,11 @@ class Booking(db.Model):
     )
 
 
-# Stores marks given for each rubric criterion
+# Stores the marks and remarks given for a rubric criterion.
 class Evaluation(db.Model):
     __tablename__ = "evaluations"
+
+    # One rubric should be evaluated only once for a particular booking.
     __table_args__ = (
         db.UniqueConstraint("booking_id", "rubric_id", name="uq_booking_rubric"),
     )
@@ -195,7 +245,7 @@ class Evaluation(db.Model):
     rubric = db.relationship("ExaminationRubric", back_populates="evaluations")
 
 
-# Stores additional examiner information
+# Stores extra information specifically related to an examiner.
 class ExaminerProfile(db.Model):
     __tablename__ = "examiner_profiles"
 
@@ -206,4 +256,5 @@ class ExaminerProfile(db.Model):
     department = db.Column(db.String(120))
     status = db.Column(db.String(20), default="Pending", nullable=False)
 
+    # Connect the profile to the main User record.
     user = db.relationship("User", back_populates="examiner_profile")

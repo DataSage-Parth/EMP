@@ -3,14 +3,18 @@
 {% block title %}Login | EMP{% endblock %}
 
 {% block content %}
+<!-- Authentication pages use the same centered layout from style.css. -->
 <section class="auth-section">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-6 col-lg-5">
+
+                <!-- The card keeps the login form visually separate from the page background. -->
                 <div class="auth-card">
                     <h2 class="fw-bold mb-2">Welcome back</h2>
                     <p class="text-muted mb-4">Login to your examination portal account.</p>
 
+                    <!-- POST sends the entered credentials to the login Flask route. -->
                     <form method="POST">
                         <div class="mb-3">
                             <label class="form-label">Email</label>
@@ -25,6 +29,7 @@
                         <button type="submit" class="btn btn-primary w-100">Login</button>
                     </form>
 
+                    <!-- These links take new users to the appropriate registration page. -->
                     <hr class="my-4">
 
                     <p class="text-center mb-2">New student?
@@ -34,6 +39,7 @@
                         <a href="{{ url_for('auth.register_examiner') }}">Register here</a>
                     </p>
                 </div>
+
             </div>
         </div>
     </div>
