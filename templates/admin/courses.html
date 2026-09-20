@@ -3,6 +3,12 @@
 {% block title %}Courses | Admin | EMP{% endblock %}
 
 {% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye Admin ka course management page hai. Search GET request se backend ko
+    bheji jaati hai, jabki Add/Edit/Remove actions Flask routes handle karte hain.
+    Table mein Jinja loop database se aaye courses ko rows mein convert karta hai.
+-->
 <div class="container py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
