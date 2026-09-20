@@ -7,6 +7,7 @@ from models import db, User
 from routes.auth_routes import auth_bp
 from routes.admin_routes import admin_bp
 from routes.examiner_routes import examiner_bp
+from routes.student_routes import student_bp
 
 
 # Flask application ka main object yahan create hota hai.
@@ -58,10 +59,11 @@ def create_admin():
         db.session.commit()
 
 
-# Authentication, Admin aur Examiner ke blueprints ko application mein register kar rahe hain.
+# Authentication, Admin, Examiner aur Student blueprints register kar rahe hain.
 app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(examiner_bp)
+app.register_blueprint(student_bp)
 
 
 # Application start hote waqt missing database tables automatically create ho jayengi.
