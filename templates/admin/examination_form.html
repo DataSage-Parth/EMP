@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if examination else 'Add' }} Examination | EMP{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="fw-bold mb-1">{{ 'Edit Examination' if examination else 'Add Examination' }}</h3>
+                    <p class="text-muted mb-4">Configure examiner, marks and examination timelines.</p>
+
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Course</label>
+                                <select name="course_id" class="form-select" required>
+                                    <option value="">Select course</option>
+                                    {% for course in courses %}
+                                    <option value="{{ course.id }}" {% if examination and examination.course_id == course.id %}selected{% endif %}>
+                                        {{ course.course_code }} - {{ course.course_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Assigned Examiner</label>
+                                <select name="examiner_id" class="form-select">
+                                    <option value="">Not assigned</option>
+                                    {% for examiner in examiners %}
+                                    <option value="{{ examiner.id }}" {% if examination and examination.examiner_id == examiner.id %}selected{% endif %}>
+                                        {{ examiner.examiner_id }} - {{ examiner.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label class="form-label">Examination Name</label>
+                                <input name="name" class="form-control" value="{{ examination.name if examination else '' }}" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Type</label>
+                                <select name="examination_type" class="form-select">
+                                    {% for value in ['Viva', 'Practical', 'Theory', 'Other'] %}
+                                    <option value="{{ value }}" {% if examination and examination.examination_type == value %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Duration (minutes)</label>
+                                <input type="number" name="duration" class="form-control" min="1" value="{{ examination.duration if examination else '' }}" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Maximum Marks</label>
+                                <input type="number" step="0.01" name="maximum_marks" class="form-control" min="0" value="{{ examination.maximum_marks if examination else '' }}" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Status</label>
+                                <select name="status" class="form-select">
+                                    {% for value in ['Draft', 'Open', 'Closed', 'Completed'] %}
+                                    <option value="{{ value }}" {% if examination and examination.status == value %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="fw-semibold">Slot Creation Timeline</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Start</label>
+                                <input type="datetime-local" name="slot_creation_start" class="form-control"
+                                       value="{{ examination.slot_creation_start.strftime('%Y-%m-%dT%H:%M') if examination and examination.slot_creation_start else '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End</label>
+                                <input type="datetime-local" name="slot_creation_end" class="form-control"
+                                       value="{{ examination.slot_creation_end.strftime('%Y-%m-%dT%H:%M') if examination and examination.slot_creation_end else '' }}">
+                            </div>
+                        </div>
+
+                        <h5 class="fw-semibold">Student Booking Timeline</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Start</label>
+                                <input type="datetime-local" name="slot_booking_start" class="form-control"
+                                       value="{{ examination.slot_booking_start.strftime('%Y-%m-%dT%H:%M') if examination and examination.slot_booking_start else '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End</label>
+                                <input type="datetime-local" name="slot_booking_end" class="form-control"
+                                       value="{{ examination.slot_booking_end.strftime('%Y-%m-%dT%H:%M') if examination and examination.slot_booking_end else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Save karne ke baad Admin examination list se open/close controls use kar sakta hai. -->
+                        <button class="btn btn-success">Save Examination</button>
+                        <a href="{{ url_for('admin.examinations') }}" class="btn btn-light">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

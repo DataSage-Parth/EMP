@@ -5,6 +5,7 @@ from flask_login import LoginManager
 
 from models import db, User
 from routes.auth_routes import auth_bp
+from routes.admin_routes import admin_bp
 
 
 # Flask application ka main object yahan create hota hai.
@@ -27,20 +28,19 @@ login_manager.login_view = "auth.login"
 login_manager.init_app(app)
 
 
-# Flask-Login ko batata hai ki session se user ID milne ke baad
-# database se actual User object kaise find karna hai.
+# Flask-Login session se user ID lekar database se User object load karta hai.
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
 
-# Ye application ka public landing page hai.
+# Public landing page.
 @app.route("/")
 def home():
     return render_template("home.html")
 
 
-# Project start hote hi ek Admin account available hona chahiye.
+# Project ke according Admin pehle se available rahega.
 def create_admin():
     admin = User.query.filter_by(role="Admin").first()
 
@@ -57,16 +57,17 @@ def create_admin():
         db.session.commit()
 
 
-# Authentication ke saare routes ko main Flask application mein register kar rahe hain.
+# Authentication aur Admin ke blueprints ko application mein register kar rahe hain.
 app.register_blueprint(auth_bp)
+app.register_blueprint(admin_bp)
 
 
-# Application start hote waqt agar tables nahi hain to unhe create kar do.
+# Application start hote waqt missing database tables automatically create ho jayengi.
 with app.app_context():
     db.create_all()
     create_admin()
 
 
-# Ye condition ensure karti hai ki server tabhi start ho jab app.py directly run ho.
+# app.py directly run hone par Flask development server start hota hai.
 if __name__ == "__main__":
     app.run(debug=True)

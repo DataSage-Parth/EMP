@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Slots | Admin | EMP{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-3">
+        <h3 class="fw-bold mb-1">Examination Slots</h3>
+        <p class="text-muted mb-0">View all slots and reschedule student bookings when required.</p>
+    </div>
+
+    {% for slot in slots %}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-3">
+                    <div class="fw-semibold">{{ slot.examination.name }}</div>
+                    <small class="text-muted">{{ slot.examination.course.course_name }}</small>
+                </div>
+                <div class="col-lg-2">
+                    <div>{{ slot.date.strftime('%d %b %Y') }}</div>
+                    <small class="text-muted">{{ slot.start_time.strftime('%I:%M %p') }} - {{ slot.end_time.strftime('%I:%M %p') }}</small>
+                </div>
+                <div class="col-lg-2">
+                    <div>Examiner</div>
+                    <small class="text-muted">{{ slot.examiner.name }}</small>
+                </div>
+                <div class="col-lg-2">
+                    <div>Seats</div>
+                    <small class="text-muted">{{ slot.available_seats }} / {{ slot.maximum_student_capacity }} available</small>
+                </div>
+                <div class="col-lg-3">
+                    <span class="badge text-bg-{{ 'success' if slot.status == 'Available' else 'secondary' }}">{{ slot.status }}</span>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Har slot ke students aur reschedule options yahin visible hain. -->
+            <h6 class="fw-semibold">Bookings</h6>
+            {% for booking in slot.bookings %}
+            <div class="row align-items-center g-2 border-top py-2">
+                <div class="col-md-3">
+                    {{ booking.student.student_id }} - {{ booking.student.name }}
+                </div>
+                <div class="col-md-2">
+                    <span class="badge text-bg-light border">{{ booking.status }}</span>
+                </div>
+                <div class="col-md-7">
+                    <form method="POST" action="{{ url_for('admin.reschedule_booking', booking_id=booking.id) }}" class="row g-2">
+                        <div class="col-md-9">
+                            <select name="slot_id" class="form-select form-select-sm">
+                                {% for target in slot.examination.slots %}
+                                <option value="{{ target.id }}" {% if target.id == booking.slot_id %}selected{% endif %}>
+                                    {{ target.date.strftime('%d %b %Y') }} · {{ target.start_time.strftime('%I:%M %p') }} · Seats {{ target.available_seats }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-sm btn-outline-primary w-100">Reschedule</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No bookings in this slot.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-light border">No examination slots have been created yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}
