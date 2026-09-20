@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Slots{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye page selected examination ke slots show karta hai. Booking ka actual
+    validation backend route mein hota hai: booking window, capacity, duplicate
+    booking aur examination status sab server side verify hote hain.
+-->
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">{{ examination.name }}</h1>
+            <p class="text-muted mb-0">{{ examination.course.course_code }} · {{ examination.course.course_name }}</p>
+        </div>
+        <a href="{{ url_for('student.examinations') }}" class="btn btn-outline-dark">Back</a>
+    </div>
+
+    {% if not booking_window_open %}
+        <div class="alert alert-warning">
+            Student booking window is currently closed or outside the configured timeline.
+        </div>
+    {% endif %}
+
+    {% if slots %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Examiner</th>
+                        <th>Seats</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slot in slots %}
+                        <tr>
+                            <td>{{ slot.date.strftime("%d %b %Y") }}</td>
+                            <td>{{ slot.start_time.strftime("%I:%M %p") }} - {{ slot.end_time.strftime("%I:%M %p") }}</td>
+                            <td>{{ slot.examiner.name }}</td>
+                            <td>{{ slot.available_seats }} / {{ slot.maximum_student_capacity }}</td>
+                            <td>
+                                {% if slot.status == "Full" %}
+                                    <span class="badge text-bg-secondary">Full</span>
+                                {% elif slot.status in ["Available", "Open"] %}
+                                    <span class="badge text-bg-success">{{ slot.status }}</span>
+                                {% else %}
+                                    <span class="badge text-bg-dark">{{ slot.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if slot.id in existing_bookings %}
+                                    <span class="badge text-bg-primary">Already Booked</span>
+                                {% elif booking_window_open and slot.available_seats > 0 and slot.status in ["Available", "Open"] %}
+                                    <!-- POST form backend booking route ko call karta hai. -->
+                                    <form method="post" action="{{ url_for('student.book_slot', slot_id=slot.id) }}">
+                                        <button class="btn btn-sm btn-primary" type="submit">Book Slot</button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted small">Not available</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-light border">No slots have been created for this examination.</div>
+    {% endif %}
+</div>
+{% endblock %}
