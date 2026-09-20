@@ -1,0 +1,62 @@
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    background: #f5f7fa;
+}
+
+.hero-section {
+    min-height: 100vh;
+    position: relative;
+    background-image: url("../images/landing.jpg");
+    background-size: cover;
+    background-position: center;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(4, 24, 42, 0.86), rgba(4, 24, 42, 0.32));
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    padding-top: 72px;
+}
+
+.auth-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 110px 0 50px;
+    background: #eef3f8;
+}
+
+.auth-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.1);
+}
+
+.flash-area {
+    padding-top: 90px;
+    z-index: 5;
+}
+
+@media (max-width: 767px) {
+    .hero-content {
+        padding-top: 90px;
+    }
+
+    .hero-content h1 {
+        font-size: 2.5rem;
+    }
+
+    .auth-card {
+        padding: 24px;
+    }
+}

@@ -1,9 +1,10 @@
 import os
 
-from flask import Flask
+from flask import Flask, render_template
 from flask_login import LoginManager
 
 from models import db, User
+from routes.auth_routes import auth_bp
 
 
 app = Flask(__name__)
@@ -17,6 +18,7 @@ db.init_app(app)
 
 # Flask-Login handles user sessions
 login_manager = LoginManager()
+login_manager.login_view = "auth.login"
 login_manager.init_app(app)
 
 
@@ -24,6 +26,12 @@ login_manager.init_app(app)
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
+
+
+# Landing page
+@app.route("/")
+def home():
+    return render_template("home.html")
 
 
 # Create the required pre-existing Admin
@@ -43,8 +51,10 @@ def create_admin():
         db.session.commit()
 
 
-# Create database tables automatically
+app.register_blueprint(auth_bp)
+
 with app.app_context():
+    # Create database tables automatically
     db.create_all()
     create_admin()
 

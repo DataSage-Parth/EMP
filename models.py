@@ -12,6 +12,8 @@ class User(UserMixin, db.Model):
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, unique=True, index=True)
+    examiner_id = db.Column(db.String(10), unique=True, index=True)
     name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
