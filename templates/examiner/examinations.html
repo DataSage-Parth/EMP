@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}My Examinations | EMP{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Is page par sirf logged-in examiner ko assigned examinations dikhengi.
+    Har examination ke saath slot creation, slot view aur status update actions
+    normal HTML forms/links se available hain. JavaScript use nahi hua hai.
+-->
+<div class="container py-4">
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">My Examinations</h3>
+        <p class="text-muted mb-0">Manage assigned examinations and examination slots.</p>
+    </div>
+
+    {% for exam in examinations %}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-4">
+                    <h5 class="fw-semibold mb-1">{{ exam.name }}</h5>
+                    <div class="text-muted">{{ exam.course.course_code }} - {{ exam.course.course_name }}</div>
+                    <small class="text-muted">{{ exam.examination_type }} · {{ exam.duration }} minutes · {{ exam.maximum_marks }} marks</small>
+                </div>
+
+                <div class="col-lg-2">
+                    <span class="badge text-bg-secondary">{{ exam.status }}</span>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                        {% if exam.slot_creation_open %}
+                            <a href="{{ url_for('examiner.add_slot', examination_id=exam.id) }}" class="btn btn-sm btn-primary">Create Slot</a>
+                        {% endif %}
+                        <a href="{{ url_for('examiner.slots') }}" class="btn btn-sm btn-outline-primary">View My Slots</a>
+
+                        <!-- Status update bhi POST form se backend ko bheja ja raha hai. -->
+                        {% if exam.status != 'Completed' %}
+                        <form method="POST" action="{{ url_for('examiner.update_status', examination_id=exam.id) }}" class="d-flex gap-2">
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="Open">Open</option>
+                                <option value="Closed">Closed</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-success">Update</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Slot Creation Window</small>
+                    <span>
+                        {{ exam.slot_creation_start.strftime('%d %b %Y %I:%M %p') if exam.slot_creation_start else 'Not configured' }}
+                        -
+                        {{ exam.slot_creation_end.strftime('%d %b %Y %I:%M %p') if exam.slot_creation_end else 'Not configured' }}
+                    </span>
+                </div>
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Student Booking Window</small>
+                    <span>
+                        {{ exam.slot_booking_start.strftime('%d %b %Y %I:%M %p') if exam.slot_booking_start else 'Not configured' }}
+                        -
+                        {{ exam.slot_booking_end.strftime('%d %b %Y %I:%M %p') if exam.slot_booking_end else 'Not configured' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-light border">No examination has been assigned to you.</div>
+    {% endfor %}
+</div>
+{% endblock %}
