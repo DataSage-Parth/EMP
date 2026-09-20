@@ -402,6 +402,14 @@ def update_status(examination_id):
             )
         else:
             examination.status = status
+
+            # Examination complete hone par active bookings ko Completed mark karte hain.
+            # Isse Student history aur result status consistent rehta hai.
+            for slot in examination.slots:
+                for booking in slot.bookings:
+                    if booking.status == "Booked":
+                        booking.status = "Completed"
+
             db.session.commit()
             flash("Examination marked as Completed.", "success")
     else:
