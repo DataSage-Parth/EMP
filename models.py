@@ -7,6 +7,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 db = SQLAlchemy()
 
 
+# Common login model for Admin, Examiner and Student
 class User(UserMixin, db.Model):
     __tablename__ = "users"
 
@@ -44,13 +45,16 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan"
     )
 
+    # Store a hashed password instead of plain text
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
 
+    # Check the entered password during login
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
 
 
+# Stores courses offered by the institution
 class Course(db.Model):
     __tablename__ = "courses"
 
@@ -67,6 +71,7 @@ class Course(db.Model):
     )
 
 
+# Stores examinations created for a course
 class Examination(db.Model):
     __tablename__ = "examinations"
 
@@ -101,6 +106,7 @@ class Examination(db.Model):
     )
 
 
+# Stores evaluation criteria for an examination
 class ExaminationRubric(db.Model):
     __tablename__ = "examination_rubrics"
 
@@ -119,6 +125,7 @@ class ExaminationRubric(db.Model):
     )
 
 
+# Stores slots created by examiners
 class ExaminationSlot(db.Model):
     __tablename__ = "examination_slots"
 
@@ -141,6 +148,7 @@ class ExaminationSlot(db.Model):
     )
 
 
+# Links a student with an examination slot
 class Booking(db.Model):
     __tablename__ = "bookings"
     __table_args__ = (
@@ -168,6 +176,7 @@ class Booking(db.Model):
     )
 
 
+# Stores marks given for each rubric criterion
 class Evaluation(db.Model):
     __tablename__ = "evaluations"
     __table_args__ = (
@@ -184,6 +193,7 @@ class Evaluation(db.Model):
     rubric = db.relationship("ExaminationRubric", back_populates="evaluations")
 
 
+# Stores additional examiner information
 class ExaminerProfile(db.Model):
     __tablename__ = "examiner_profiles"
 
