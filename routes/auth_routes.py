@@ -31,6 +31,8 @@ def login():
             return redirect(url_for("admin.dashboard"))
         if current_user.role == "Examiner":
             return redirect(url_for("examiner.dashboard"))
+        if current_user.role == "Student":
+            return redirect(url_for("student.dashboard"))
         return redirect(url_for("home"))
 
     if request.method == "POST":
@@ -55,6 +57,8 @@ def login():
                 return redirect(url_for("admin.dashboard"))
             if user.role == "Examiner":
                 return redirect(url_for("examiner.dashboard"))
+            if user.role == "Student":
+                return redirect(url_for("student.dashboard"))
             return redirect(url_for("home"))
 
     return render_template("auth/login.html")
