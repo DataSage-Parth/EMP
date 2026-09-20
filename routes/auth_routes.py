@@ -29,6 +29,8 @@ def login():
     if current_user.is_authenticated:
         if current_user.role == "Admin":
             return redirect(url_for("admin.dashboard"))
+        if current_user.role == "Examiner":
+            return redirect(url_for("examiner.dashboard"))
         return redirect(url_for("home"))
 
     if request.method == "POST":
@@ -51,6 +53,8 @@ def login():
 
             if user.role == "Admin":
                 return redirect(url_for("admin.dashboard"))
+            if user.role == "Examiner":
+                return redirect(url_for("examiner.dashboard"))
             return redirect(url_for("home"))
 
     return render_template("auth/login.html")
@@ -99,7 +103,7 @@ def register_student():
     return render_template("auth/register_student.html")
 
 
-# Examiner registration route; approval baad mein Admin karega.
+# Examiner self-registration route; Admin approval ke baad hi login allowed hoga.
 @auth_bp.route("/register/examiner", methods=["GET", "POST"])
 def register_examiner():
     if current_user.is_authenticated:
@@ -120,6 +124,7 @@ def register_examiner():
         elif User.query.filter_by(email=email).first():
             flash("An account with this email already exists.", "danger")
         else:
+            # Self-register karne wale examiner ko pending state mein create karte hain.
             examiner = User(
                 examiner_id=next_examiner_id(),
                 name=name,
@@ -132,7 +137,7 @@ def register_examiner():
             )
             examiner.set_password(password)
 
-            # Examiner ki extra information profile table mein bhi store hoti hai.
+            # Profile mein bhi Pending status store karte hain.
             profile = ExaminerProfile(
                 user=examiner,
                 name=name,
