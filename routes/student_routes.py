@@ -154,12 +154,17 @@ def book_slot(slot_id):
         flash("This slot is no longer available.", "warning")
         return redirect(url_for("student.examination_slots", examination_id=examination.id))
 
+    slot_start = datetime.combine(slot.date, slot.start_time)
+    if slot_start <= datetime.now():
+        flash("A past or already-started slot cannot be booked.", "warning")
+        return redirect(url_for("student.examination_slots", examination_id=examination.id))
+
     existing = Booking.query.filter_by(
         student_id=current_user.id,
         slot_id=slot.id
     ).first()
 
-    if existing:
+    if existing and existing.status == "Booked":
         flash("You have already booked this slot.", "warning")
         return redirect(url_for("student.examination_slots", examination_id=examination.id))
 
@@ -178,11 +183,17 @@ def book_slot(slot_id):
         flash("You already have a booking for this examination.", "warning")
         return redirect(url_for("student.examination_slots", examination_id=examination.id))
 
-    booking = Booking(
-        student_id=current_user.id,
-        slot_id=slot.id,
-        status="Booked",
-    )
+    if existing and existing.status == "Cancelled":
+        booking = existing
+        booking.status = "Booked"
+        booking.booking_date = datetime.now()
+    else:
+        booking = Booking(
+            student_id=current_user.id,
+            slot_id=slot.id,
+            status="Booked",
+        )
+        db.session.add(booking)
 
     slot.available_seats -= 1
     if slot.available_seats == 0:
