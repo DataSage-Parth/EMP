@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye Student ka main dashboard hai. Backend route database se student ki
+    bookings aur available examinations laata hai. Jinja loops un records ko
+    HTML tables/cards mein display karte hain. Koi JavaScript required nahi hai.
+-->
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-muted mb-1">Student Dashboard</p>
+            <h1 class="h3 mb-1">Hello, {{ current_user.name }}</h1>
+            <p class="text-muted mb-0">Student ID: {{ current_user.student_id }}</p>
+        </div>
+        <a href="{{ url_for('student.profile') }}" class="btn btn-outline-dark">My Profile</a>
+    </div>
+
+    <!-- Dashboard cards quick summary provide karte hain. -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Bookings</p>
+                    <h2 class="h4 mb-0">{{ bookings|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Upcoming</p>
+                    <h2 class="h4 mb-0">{{ upcoming_bookings|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Results</p>
+                    <h2 class="h4 mb-0">{{ completed_results|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Open Exams</p>
+                    <h2 class="h4 mb-0">{{ available_examinations|length }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student ko upcoming bookings directly dikhai jaati hain. -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <strong>Upcoming Examinations</strong>
+            <a href="{{ url_for('student.bookings') }}" class="btn btn-sm btn-outline-dark">All Bookings</a>
+        </div>
+        <div class="card-body p-0">
+            {% if upcoming_bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Examination</th>
+                                <th>Course</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in upcoming_bookings %}
+                                <tr>
+                                    <td>{{ booking.slot.examination.name }}</td>
+                                    <td>{{ booking.slot.examination.course.course_code }}</td>
+                                    <td>{{ booking.slot.date.strftime("%d %b %Y") }}</td>
+                                    <td>{{ booking.slot.start_time.strftime("%I:%M %p") }} - {{ booking.slot.end_time.strftime("%I:%M %p") }}</td>
+                                    <td><span class="badge text-bg-success">{{ booking.status }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-muted">No upcoming examination booking found.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick actions simple HTML links se available hain. -->
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('student.examinations') }}" class="btn btn-primary">Browse Examinations</a>
+        <a href="{{ url_for('student.bookings') }}" class="btn btn-outline-primary">Booking History</a>
+        <a href="{{ url_for('student.results') }}" class="btn btn-outline-success">View Results</a>
+    </div>
+</div>
+{% endblock %}
