@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Result Details{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Result detail page rubric-wise evaluation ko readable format mein show karta hai.
+    Backend pehle verify karta hai ki booking current student ki hai aur examination
+    Completed hai. Isliye result access ownership ke saath protected hai.
+-->
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">{{ booking.slot.examination.name }}</h1>
+            <p class="text-muted mb-0">{{ booking.slot.examination.course.course_code }} · Result</p>
+        </div>
+        <a href="{{ url_for('student.results') }}" class="btn btn-outline-dark">Back to Results</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Student</p>
+                    <h2 class="h5">{{ current_user.name }}</h2>
+                    <p class="mb-0">ID: {{ current_user.student_id }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Final Marks</p>
+                    <h2 class="h4">{{ booking.final_marks if booking.final_marks is not none else "Not available" }}</h2>
+                    <p class="mb-0">Maximum: {{ booking.slot.examination.maximum_marks }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Examiner</p>
+                    <h2 class="h5">{{ booking.slot.examiner.name }}</h2>
+                    <p class="mb-0">{{ booking.slot.examination.course.course_name }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <strong>Rubric-wise Evaluation</strong>
+        </div>
+        <div class="card-body p-0">
+            {% if evaluations %}
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Criterion</th>
+                                <th>Marks</th>
+                                <th>Maximum</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for evaluation in evaluations %}
+                                <tr>
+                                    <td>{{ evaluation.rubric.criterion_name }}</td>
+                                    <td>{{ evaluation.marks }}</td>
+                                    <td>{{ evaluation.rubric.maximum_marks }}</td>
+                                    <td>{{ evaluation.remarks or "—" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-muted">No rubric-wise evaluation details are available.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h6">Overall Feedback</h2>
+            <p class="mb-0">{{ booking.feedback or "No overall feedback provided." }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
