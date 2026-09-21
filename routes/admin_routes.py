@@ -485,6 +485,17 @@ def toggle_student_active(student_id):
     return redirect(url_for("admin.students"))
 
 
+# -------------------- HISTORICAL DATA --------------------
+
+
+# Admin ko examinations, slots, bookings aur evaluations ka complete historical view.
+@admin_bp.route("/history")
+@admin_required
+def history():
+    examinations = Examination.query.order_by(Examination.id.desc()).all()
+    return render_template("admin/history.html", examinations=examinations)
+
+
 # -------------------- SLOTS AND BOOKINGS --------------------
 
 
@@ -519,14 +530,42 @@ def reschedule_booking(booking_id):
         flash("Booking is already in this slot.", "warning")
         return redirect(url_for("admin.slots"))
 
-    if new_slot.available_seats <= 0:
+    new_slot_start = datetime.combine(new_slot.date, new_slot.start_time)
+    if new_slot_start <= datetime.now():
+        flash("A booking cannot be moved to a past or already-started slot.", "danger")
+        return redirect(url_for("admin.slots"))
+
+    if booking.status == "Booked" and new_slot.available_seats <= 0:
         flash("The selected slot is full.", "danger")
         return redirect(url_for("admin.slots"))
 
-    # Purane slot ki ek seat free hoti hai aur naye slot mein ek seat consume hoti hai.
+    # Same examination mein student ki doosri active booking nahi honi chahiye.
+    duplicate = (
+        Booking.query.join(ExaminationSlot)
+        .filter(
+            Booking.student_id == booking.student_id,
+            Booking.status == "Booked",
+            ExaminationSlot.examination_id == old_slot.examination_id,
+            Booking.id != booking.id
+        )
+        .first()
+    )
+    if duplicate:
+        flash("This student already has another active booking for this examination.", "danger")
+        return redirect(url_for("admin.slots"))
+
+    # Purane slot ki seat free hoti hai aur naye slot mein ek seat consume hoti hai.
     if booking.status == "Booked":
-        old_slot.available_seats += 1
+        old_slot.available_seats = min(
+            old_slot.maximum_student_capacity,
+            old_slot.available_seats + 1
+        )
+        old_slot.status = "Available"
         new_slot.available_seats -= 1
+        if new_slot.available_seats == 0:
+            new_slot.status = "Full"
+        else:
+            new_slot.status = "Available"
 
     booking.slot_id = new_slot.id
     db.session.commit()
