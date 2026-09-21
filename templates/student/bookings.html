@@ -74,6 +74,18 @@
                                 {% endif %}
                             </td>
                         </tr>
+                        {% if booking.history %}
+                        <tr class="table-light">
+                            <td colspan="7">
+                                <div class="small">
+                                    <strong>Booking History:</strong>
+                                    {% for item in booking.history|sort(attribute="changed_at") %}
+                                        <span class="ms-2">{{ item.action }} · {{ item.changed_at.strftime("%d %b %Y %I:%M %p") }}</span>{% if item.note %}<span class="text-muted"> ({{ item.note }})</span>{% endif %}
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
