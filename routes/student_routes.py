@@ -3,7 +3,7 @@ from datetime import datetime
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from models import Booking, Examination, ExaminationSlot, Evaluation, User, db
+from models import Booking, BookingHistory, Examination, ExaminationSlot, Evaluation, User, db
 
 
 # Student ke saare routes ko separate Blueprint mein rakha hai.
@@ -200,6 +200,17 @@ def book_slot(slot_id):
         slot.status = "Full"
 
     db.session.add(booking)
+    db.session.flush()
+
+    db.session.add(BookingHistory(
+        booking_id=booking.id,
+        student_id=current_user.id,
+        slot_id=slot.id,
+        action="Booked",
+        changed_by=current_user.id,
+        note="Student booked examination slot."
+    ))
+
     db.session.commit()
 
     flash("Examination slot booked successfully.", "success")
@@ -243,6 +254,15 @@ def cancel_booking(booking_id):
         return redirect(url_for("student.bookings"))
 
     booking.status = "Cancelled"
+
+    db.session.add(BookingHistory(
+        booking_id=booking.id,
+        student_id=current_user.id,
+        slot_id=booking.slot_id,
+        action="Cancelled",
+        changed_by=current_user.id,
+        note="Student cancelled examination booking."
+    ))
 
     if booking.slot.available_seats < booking.slot.maximum_student_capacity:
         booking.slot.available_seats += 1
