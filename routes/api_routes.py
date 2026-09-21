@@ -277,7 +277,18 @@ def create_booking():
         slot.status = "Full"
 
     db.session.flush()
-    db.session.add(BookingHistory(\n        booking_id=booking.id,\n        student_id=current_user.id,\n        slot_id=slot.id,\n        action="Booked",\n        changed_by=current_user.id,\n        note="Student booked examination slot through API."\n    ))\n    db.session.commit()\n\n    return jsonify({\n        "message": "Booking created successfully.",
+    db.session.add(BookingHistory(
+        booking_id=booking.id,
+        student_id=current_user.id,
+        slot_id=slot.id,
+        action="Booked",
+        changed_by=current_user.id,
+        note="Student booked examination slot through API."
+    ))
+    db.session.commit()
+
+    return jsonify({
+        "message": "Booking created successfully.",
         "booking": booking_data(booking),
     }), 201
 
@@ -298,7 +309,15 @@ def cancel_booking(booking_id):
         return jsonify({"error": "Booking cannot be cancelled after slot start."}), 400
 
     booking.status = "Cancelled"
-    db.session.add(BookingHistory(\n        booking_id=booking.id,\n        student_id=booking.student_id,\n        slot_id=booking.slot_id,\n        action="Cancelled",\n        changed_by=current_user.id,\n        note="Booking cancelled through API."\n    ))\n    booking.slot.available_seats = min(
+    db.session.add(BookingHistory(
+        booking_id=booking.id,
+        student_id=booking.student_id,
+        slot_id=booking.slot_id,
+        action="Cancelled",
+        changed_by=current_user.id,
+        note="Booking cancelled through API."
+    ))
+    booking.slot.available_seats = min(
         booking.slot.maximum_student_capacity,
         booking.slot.available_seats + 1,
     )
