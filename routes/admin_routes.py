@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 
 from models import (
     Booking,
+    BookingHistory,
     Course,
     Examination,
     ExaminationRubric,
@@ -567,7 +568,18 @@ def reschedule_booking(booking_id):
         else:
             new_slot.status = "Available"
 
+    old_slot_id = old_slot.id
     booking.slot_id = new_slot.id
+
+    db.session.add(BookingHistory(
+        booking_id=booking.id,
+        student_id=booking.student_id,
+        slot_id=new_slot.id,
+        action="Rescheduled",
+        changed_by=current_user.id,
+        note=f"Admin moved booking from slot {old_slot_id} to slot {new_slot.id}."
+    ))
+
     db.session.commit()
 
     flash("Booking rescheduled successfully.", "success")
