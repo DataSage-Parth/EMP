@@ -8,6 +8,8 @@ from routes.auth_routes import auth_bp
 from routes.admin_routes import admin_bp
 from routes.examiner_routes import examiner_bp
 from routes.student_routes import student_bp
+from routes.api_routes import api_bp
+from routes.scorecard_routes import scorecard_bp
 
 
 # Flask application ka main object yahan create hota hai.
@@ -64,6 +66,8 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(examiner_bp)
 app.register_blueprint(student_bp)
+app.register_blueprint(api_bp)
+app.register_blueprint(scorecard_bp)
 
 
 # Application start hote waqt missing database tables automatically create ho jayengi.
