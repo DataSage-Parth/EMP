@@ -1,86 +1,198 @@
-/* Page ko full available height dene ke liye ye basic setting hai. */
+/* Basic page setup. */
 html,
 body {
     min-height: 100%;
 }
 
-
-/* Normal pages ke liye ek light background rakha gaya hai. */
 body {
-    background: #f5f7fa;
+    background: #f5f7fb;
+    color: #172033;
 }
 
-
-/* Landing section full screen rahegi aur image ko background ki tarah display karegi. */
-.hero-section {
-    min-height: 100vh;
-    position: relative;
-    overflow: hidden;
+/* Dark navy navbar gives the portal a consistent professional identity. */
+.emp-navbar {
+    background: #111827 !important;
+    min-height: 72px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
 }
 
+.emp-navbar .navbar-brand {
+    font-size: 1.35rem;
+    letter-spacing: 0.3px;
+}
 
-/* Image ko poori landing section mein cover kar rahe hain. */
-.hero-background {
-    position: absolute;
-    inset: 0;
-    width: 100%;
+/* Landing page intentionally does not use the landing image. */
+.landing-page {
+    background:
+        radial-gradient(circle at 85% 18%, rgba(37, 99, 235, 0.10), transparent 28%),
+        linear-gradient(180deg, #ffffff 0%, #f5f8fd 100%);
+}
+
+.min-vh-75 {
+    min-height: calc(100vh - 72px);
+}
+
+.landing-badge {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #e8f0ff;
+    color: #2563eb;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.landing-title {
+    margin-top: 22px;
+    margin-bottom: 20px;
+    font-size: clamp(2.7rem, 5vw, 4.8rem);
+    line-height: 1.02;
+    font-weight: 800;
+    color: #111827;
+}
+
+.landing-title span {
+    display: block;
+    color: #2563eb;
+}
+
+.landing-text {
+    max-width: 650px;
+    font-size: 1.15rem;
+    line-height: 1.75;
+    color: #5b667a;
+    margin-bottom: 30px;
+}
+
+/* Simple dashboard-style visual instead of putting the large background image on home. */
+.portal-preview {
+    padding: 22px;
+    border: 1px solid #dbe4f0;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 24px 60px rgba(37, 99, 235, 0.12);
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e5eaf1;
+    font-weight: 700;
+}
+
+.preview-status {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #eaf2ff;
+    color: #2563eb;
+    font-size: 0.8rem;
+}
+
+.preview-body {
+    display: grid;
+    gap: 14px;
+    padding-top: 18px;
+}
+
+.preview-card {
+    padding: 18px;
+    border-radius: 14px;
+    background: #f7f9fc;
+    border: 1px solid #e8edf4;
+}
+
+.preview-card small {
+    display: block;
+    color: #6b7280;
+    margin-bottom: 5px;
+}
+
+.preview-card strong {
+    color: #172033;
+}
+
+.features-section {
+    padding-top: 10px;
+}
+
+.section-line {
+    width: 42px;
+    height: 3px;
+    background: #2563eb;
+    margin: 12px auto 0;
+    border-radius: 5px;
+}
+
+.feature-card {
     height: 100%;
-    object-fit: cover;
-    z-index: 0;
+    padding: 26px 22px;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
 }
 
-
-/* Image ke upar dark transparent layer hai taaki white text easily readable ho. */
-.hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(4, 24, 42, 0.86), rgba(4, 24, 42, 0.32));
-    z-index: 1;
+.feature-card h5 {
+    font-weight: 700;
+    margin-bottom: 10px;
 }
 
-
-/* Content ko image aur overlay dono ke upar rakhna hai. */
-.hero-content {
-    position: relative;
-    z-index: 2;
-    padding-top: 72px;
+.feature-card p {
+    color: #667085;
+    margin-bottom: 0;
+    line-height: 1.6;
 }
 
-
-/* Authentication pages mein form ko vertically center karne ke liye full-height section hai. */
+/* Authentication pages use landing.png as their background. */
 .auth-section {
-    min-height: 100vh;
+    min-height: calc(100vh - 72px);
     display: flex;
     align-items: center;
-    padding: 110px 0 50px;
-    background: #eef3f8;
+    padding: 70px 0;
+    position: relative;
+    background:
+        linear-gradient(90deg, rgba(8, 24, 45, 0.86), rgba(8, 24, 45, 0.48)),
+        url("../images/landing.png") center center / cover no-repeat;
 }
 
-
-/* Login aur registration forms ke liye common white card design. */
 .auth-card {
-    background: #fff;
-    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 18px;
     padding: 32px;
-    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.22);
 }
 
+.auth-card h2 {
+    color: #172033;
+}
 
-/* Flash message navbar ke neeche properly visible rahe, isliye top spacing di hai. */
 .flash-area {
-    padding-top: 90px;
+    padding-top: 20px;
     z-index: 5;
 }
 
-
-/* Small screens par spacing aur heading size ko adjust kar rahe hain. */
 @media (max-width: 767px) {
-    .hero-content {
-        padding-top: 90px;
+    .min-vh-75 {
+        min-height: auto;
     }
 
-    .hero-content h1 {
-        font-size: 2.5rem;
+    .landing-title {
+        font-size: 2.8rem;
+    }
+
+    .landing-text {
+        font-size: 1rem;
+    }
+
+    .portal-preview {
+        margin-bottom: 20px;
+    }
+
+    .auth-section {
+        padding: 45px 0;
     }
 
     .auth-card {
