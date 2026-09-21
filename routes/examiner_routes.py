@@ -4,7 +4,7 @@ from functools import wraps
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from models import Booking, Evaluation, Examination, ExaminationSlot, User, db
+from models import Booking, BookingHistory, Evaluation, Examination, ExaminationSlot, User, db
 
 
 # Examiner ke saare routes ko separate Blueprint mein rakha hai.
@@ -409,6 +409,14 @@ def update_status(examination_id):
                 for booking in slot.bookings:
                     if booking.status == "Booked":
                         booking.status = "Completed"
+                        db.session.add(BookingHistory(
+                            booking_id=booking.id,
+                            student_id=booking.student_id,
+                            slot_id=slot.id,
+                            action="Completed",
+                            changed_by=current_user.id,
+                            note="Examination completed and booking closed."
+                        ))
 
             db.session.commit()
             flash("Examination marked as Completed.", "success")
