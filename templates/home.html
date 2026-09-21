@@ -5,48 +5,90 @@
 {% block content %}
 <!--
     Teaching Note (Hinglish):
-    Ye public landing page hai jo logged-in hone se pehle bhi open ho sakta hai.
-    Jinja "url_for()" backend ke Flask route ka URL banata hai.
-    Landing image static/images/landing.png se aa rahi hai aur navigation normal
-    HTML links se ho rahi hai, isliye JavaScript ki zarurat nahi hai.
+    Ye public landing page hai. Yahan portal ka purpose short aur clear way mein
+    explain kiya gaya hai. Authentication pages ke liye same landing image use hoti hai,
+    lekin landing page khud clean UI rakhta hai.
 -->
-<!-- Landing page ka main background image static/images/landing.png se load ho raha hai. -->
-<section class="hero-section">
+<section class="landing-page">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-7 py-5">
+                <span class="landing-badge">SIMPLE • SECURE • EFFICIENT</span>
 
-    <!-- Ye overlay image ke upar halka dark layer banata hai taaki text clearly visible rahe. -->
-    <div class="hero-overlay"></div>
-
-    <div class="container hero-content">
-        <div class="row min-vh-100 align-items-center">
-            <div class="col-lg-7">
-
-                <!-- Application ka short introduction yahan diya gaya hai. -->
-                <span class="badge text-bg-primary mb-3">Examination Management Portal</span>
-
-                <!-- Landing page ka main heading. -->
-                <h1 class="display-3 fw-bold text-white mb-3">
-                    Manage examinations with clarity and control.
+                <h1 class="landing-title">
+                    Examination
+                    <span>Management Portal</span>
                 </h1>
 
-                <!-- Portal ka basic purpose visitor ko yahan samjhaya gaya hai. -->
-                <p class="lead text-white-50 mb-4">
-                    A centralized portal for administrators, examiners and students
-                    to manage examinations, slots, bookings and evaluation.
+                <p class="landing-text">
+                    A centralized platform to manage examinations, examiners, students,
+                    slots, bookings and evaluations in one place.
                 </p>
 
-                <!-- Ye normal HTML links hain, isliye navigation ke liye JavaScript ki zarurat nahi hai. -->
-                <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-3">
                     <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4">Login</a>
-                    <a href="{{ url_for('auth.register_student') }}" class="btn btn-light btn-lg px-4">Student Registration</a>
-                    <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-outline-light btn-lg px-4">Examiner Registration</a>
+                    <a href="{{ url_for('auth.register_student') }}" class="btn btn-light btn-lg px-4 border">Student Registration</a>
+                    <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-outline-primary btn-lg px-4">Examiner Registration</a>
                 </div>
+            </div>
 
+            <div class="col-lg-5 py-5">
+                <div class="portal-preview">
+                    <div class="preview-header">
+                        <span>EMP</span>
+                        <span class="preview-status">Portal</span>
+                    </div>
+                    <div class="preview-body">
+                        <div class="preview-card">
+                            <small>Examinations</small>
+                            <strong>Manage & Schedule</strong>
+                        </div>
+                        <div class="preview-card">
+                            <small>Students</small>
+                            <strong>Bookings & Results</strong>
+                        </div>
+                        <div class="preview-card">
+                            <small>Examiners</small>
+                            <strong>Slots & Evaluation</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="features-section">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">Why Use EMP?</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="row g-4 pb-5">
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <h5>Centralized Management</h5>
+                        <p>Manage examinations, students and examiners from one portal.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <h5>Secure Access</h5>
+                        <p>Role-based access keeps Admin, Examiner and Student workflows separate.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <h5>Efficient Workflow</h5>
+                        <p>Handle slots, bookings, evaluation and results with less manual work.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <h5>Complete Tracking</h5>
+                        <p>Maintain booking history and examination records throughout the process.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-
-    <!-- Background image direct static path se load ki gayi hai; JavaScript use nahi ho raha. -->
-    <img src="static/images/landing.png" alt="" class="hero-background">
-
 </section>
 {% endblock %}
