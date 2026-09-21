@@ -235,6 +235,33 @@ class Booking(db.Model):
         cascade="all, delete-orphan"
     )
 
+    # Booking ke saare lifecycle changes yahan permanently available rahenge.
+    history = db.relationship(
+        "BookingHistory",
+        back_populates="booking",
+        cascade="all, delete-orphan"
+    )
+
+
+# Booking ke har important change ka permanent audit/history record.
+class BookingHistory(db.Model):
+    __tablename__ = "booking_history"
+
+    id = db.Column(db.Integer, primary_key=True)
+    booking_id = db.Column(db.Integer, db.ForeignKey("bookings.id"), nullable=False)
+    student_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    slot_id = db.Column(db.Integer, db.ForeignKey("examination_slots.id"), nullable=False)
+    action = db.Column(db.String(30), nullable=False)
+    changed_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    changed_by = db.Column(db.Integer, db.ForeignKey("users.id"))
+    note = db.Column(db.Text)
+
+    # Original/current booking se history ko connect karte hain.
+    booking = db.relationship("Booking", back_populates="history")
+    student = db.relationship("User", foreign_keys=[student_id])
+    slot = db.relationship("ExaminationSlot")
+    actor = db.relationship("User", foreign_keys=[changed_by])
+
 
 # Examiner ke diye hue rubric-wise marks.
 class Evaluation(db.Model):
