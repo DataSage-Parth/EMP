@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Historical Examination Data | Admin | EMP{% endblock %}
+
+{% block content %}
+<!--
+    Teaching Note (Hinglish):
+    Ye page Admin ko complete historical examination data ek jagah deta hai.
+    Har examination ke andar uske slots, students ki bookings aur rubric-wise
+    evaluations dikhayi jaati hain. Isliye old records ko audit/reference ke
+    liye dekha ja sakta hai bina current dashboard data par depend kiye.
+-->
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Historical Examination Data</h1>
+            <p class="text-muted mb-0">Examinations, slots, bookings and evaluation records.</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark">Dashboard</a>
+    </div>
+
+    {% if examinations %}
+        {% for exam in examinations %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <h2 class="h5 mb-1">{{ exam.name }}</h2>
+                            <div class="text-muted small">
+                                {{ exam.course.course_code }} · {{ exam.course.course_name }}
+                                · {{ exam.examination_type }}
+                            </div>
+                        </div>
+                        <span class="badge text-bg-secondary">{{ exam.status }}</span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="small text-muted">Assigned Examiner</div>
+                            <div>{{ exam.assigned_examiner.name if exam.assigned_examiner else "Not assigned" }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="small text-muted">Maximum Marks</div>
+                            <div>{{ exam.maximum_marks }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="small text-muted">Duration</div>
+                            <div>{{ exam.duration }} minutes</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="small text-muted">Total Slots</div>
+                            <div>{{ exam.slots|length }}</div>
+                        </div>
+                    </div>
+
+                    {% for slot in exam.slots %}
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>{{ slot.date.strftime("%d %b %Y") }}</strong>
+                                    <span class="text-muted">
+                                        · {{ slot.start_time.strftime("%I:%M %p") }} - {{ slot.end_time.strftime("%I:%M %p") }}
+                                    </span>
+                                    <div class="small text-muted mt-1">
+                                        Examiner: {{ slot.examiner.name }}
+                                        · Capacity: {{ slot.maximum_student_capacity }}
+                                    </div>
+                                </div>
+                                <span class="badge text-bg-secondary">{{ slot.status }}</span>
+                            </div>
+
+                            <div class="table-responsive mt-3">
+                                <table class="table table-sm table-bordered align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Booking Date</th>
+                                            <th>Booking Status</th>
+                                            <th>Marks</th>
+                                            <th>Feedback</th>
+                                            <th>Evaluations</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for booking in slot.bookings %}
+                                            <tr>
+                                                <td>
+                                                    {{ booking.student.student_id }} - {{ booking.student.name }}
+                                                    <div class="small text-muted">{{ booking.student.email }}</div>
+                                                </td>
+                                                <td>{{ booking.booking_date.strftime("%d %b %Y %I:%M %p") }}</td>
+                                                <td>{{ booking.status }}</td>
+                                                <td>{{ booking.final_marks if booking.final_marks is not none else "—" }}</td>
+                                                <td>{{ booking.feedback or "—" }}</td>
+                                                <td>
+                                                    {% if booking.evaluations %}
+                                                        {% for evaluation in booking.evaluations %}
+                                                            <div class="small">
+                                                                {{ evaluation.rubric.criterion_name }}:
+                                                                {{ evaluation.marks }}/{{ evaluation.rubric.maximum_marks }}
+                                                                {% if evaluation.remarks %} — {{ evaluation.remarks }}{% endif %}
+                                                            </div>
+                                                        {% endfor %}
+                                                    {% else %}
+                                                        <span class="text-muted small">No evaluation</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="6" class="text-muted">No booking history for this slot.</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-light border mb-0">No slots recorded for this examination.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-light border">No examination history is available.</div>
+    {% endif %}
+</div>
+{% endblock %}
